@@ -1,0 +1,8 @@
+$kind: http-request
+name: validacion
+url: http://localhost:3000/api/productos
+method: POST
+body:
+  type: json
+  content: "{\r\n  \"precio\": 500000\r\n}"
+order: 6000

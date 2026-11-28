@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "admin",
+      "password": "123456"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      if (res.token) {
+          pm.collectionVariables.set('token', res.token);
+          console.log('Token guardado en la variable token');
+      }
+      pm.test('Login exitoso (200)', () => pm.response.to.have.status(200));
+      pm.test('Devuelve token', () => pm.expect(res.token).to.be.a('string'));
+    language: text/javascript
+order: 1000

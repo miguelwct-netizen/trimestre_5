@@ -1,0 +1,13 @@
+$kind: collection
+description: |-
+  Colección del taller 'JWT, APIs REST y Códigos de Estado' (Módulo 3A, Node.js + Express).
+
+  1. Ejecuta '0. Login' (guarda el token en la variable de colección `token`).
+  2. El resto de peticiones ya usan {{token}}.
+  3. La carpeta '5. Seguridad' valida 401/400/404 con tests automáticos.
+
+  Servidor: {{baseUrl}} (por defecto http://localhost:3000)
+  Arranque: node server.js
+variables:
+  baseUrl: http://localhost:3000
+  token: ""

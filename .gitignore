@@ -1,0 +1,43 @@
+# Dependencias
+**/node_modules/
+**/vendor/
+
+# Visual Studio
+**/.vs/
+
+# Entorno
+**/.env
+**/.env.local
+**/.env.*.local
+
+# Bases de datos locales
+**/data/*.db
+**/data/*.db-shm
+**/data/*.db-wal
+
+# Logs
+**/*.log
+npm-debug.log*
+
+# Editor
+**/.vscode/
+**/.idea/
+*.swp
+.DS_Store
+
+# Build
+**/dist/
+**/build/
+**/builds
+
+# CodeIgniter writable cache/logs (mantener index.html)
+/writable/cache/*
+!/writable/cache/index.html
+/writable/logs/*
+!/writable/logs/index.html
+/writable/session/*
+!/writable/session/index.html
+/writable/uploads/*
+!/writable/uploads/index.html
+/writable/debugbar/*
+!/writable/debugbar/index.html
