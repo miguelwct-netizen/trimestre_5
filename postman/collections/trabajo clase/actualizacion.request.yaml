@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:3000/api/productos/1
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: "{\r
+
+    \  \"nombre\": \"Laptop HP Actualizada\",\r
+
+    \  \"precio\": 2700000,\r
+
+    \  \"stock\": 8\r
+
+    }"
+order: 4000
