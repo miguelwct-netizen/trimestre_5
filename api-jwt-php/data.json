@@ -1,0 +1,12 @@
+[
+    {
+        "id": 1,
+        "titulo": "Aprender JWT en PHP",
+        "completado": true
+    },
+    {
+        "id": 3,
+        "titulo": "Implementar pruebas de API",
+        "completado": false
+    }
+]

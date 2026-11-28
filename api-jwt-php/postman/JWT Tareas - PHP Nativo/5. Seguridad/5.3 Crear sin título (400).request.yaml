@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tareas"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: json
+  content: |-
+    {
+      "completado": true
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('400 sin título', () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 3000
