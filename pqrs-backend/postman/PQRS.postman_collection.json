@@ -1,0 +1,843 @@
+{
+  "info": {
+    "name": "PQRS API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "juanToken", "value": "" },
+    { "key": "carlosToken", "value": "" },
+    { "key": "adminUserId", "value": "" },
+    { "key": "juanUserId", "value": "" },
+    { "key": "carlosUserId", "value": "" },
+    { "key": "roleId", "value": "1" },
+    { "key": "rmpId", "value": "" },
+    { "key": "newUserId", "value": "" },
+    { "key": "urId", "value": "" },
+    { "key": "profileId", "value": "" },
+    { "key": "moduleId", "value": "" },
+    { "key": "pqrsModuleId", "value": "" },
+    { "key": "pqrsId", "value": "" },
+    { "key": "adminPqrsId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"admin\",\"password\":\"admin123\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "if (b.data && b.data.token) pm.collectionVariables.set('token', b.data.token);",
+            "if (b.data && b.data.user && b.data.user.id) pm.collectionVariables.set('adminUserId', String(b.data.user.id));"
+          ]}}]
+        },
+        {
+          "name": "Login juan",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"juan\",\"password\":\"admin123\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "if (b.data && b.data.token) pm.collectionVariables.set('juanToken', b.data.token);",
+            "if (b.data && b.data.user && b.data.user.id) pm.collectionVariables.set('juanUserId', String(b.data.user.id));"
+          ]}}]
+        },
+        {
+          "name": "Login carlos (manager)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"carlos\",\"password\":\"carlos123\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "if (b.data && b.data.token) pm.collectionVariables.set('carlosToken', b.data.token);",
+            "if (b.data && b.data.user && b.data.user.id) pm.collectionVariables.set('carlosUserId', String(b.data.user.id));"
+          ]}}]
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Select role (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"user_role_id\":1}" },
+            "url": "{{baseUrl}}/auth/select-role"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "if (b.data && b.data.token) pm.collectionVariables.set('token', b.data.token);"
+          ]}}]
+        },
+        {
+          "name": "Mis permisos (admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/permissions"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "pm.test('role_name admin', () => pm.expect(b.data.role_name).to.eql('admin'));",
+            "pm.test('flat contiene Usuarios.create', () => pm.expect(b.data.flat).to.include('Usuarios.create'));"
+          ]}}]
+        },
+        {
+          "name": "Mis permisos (juan)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{juanToken}}" }],
+            "url": "{{baseUrl}}/auth/permissions"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "pm.test('flat exacto de juan', () => pm.expect(b.data.flat).to.have.members(['Dashboard.view','PQRS.view','PQRS.create']));"
+          ]}}]
+        }
+      ]
+    },
+    {
+      "name": "Catálogos",
+      "item": [
+        { "name": "Permissions", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/catalogs/permissions" } },
+        { "name": "Modules", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/catalogs/modules" } },
+        { "name": "User status", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/catalogs/user-status" } },
+        { "name": "Document types", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/catalogs/document-types" } },
+        { "name": "PQRS types", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/catalogs/pqrs-types" } },
+        { "name": "PQRS status", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/catalogs/pqrs-status" } }
+      ]
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "Listar roles",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/roles"
+          }
+        },
+        {
+          "name": "Detalle rol",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/roles/{{roleId}}"
+          }
+        },
+        {
+          "name": "Crear rol",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"name\":\"tester\",\"description\":\"Rol de prueba\",\"is_active\":1}" },
+            "url": "{{baseUrl}}/roles"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "if (b.data && b.data.role && b.data.role.id) pm.collectionVariables.set('roleId', String(b.data.role.id));"
+          ]}}]
+        },
+        {
+          "name": "Editar rol",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"description\":\"Rol de prueba (editado)\"}" },
+            "url": "{{baseUrl}}/roles/{{roleId}}"
+          }
+        },
+        {
+          "name": "Eliminar rol",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/roles/{{roleId}}"
+          }
+        },
+        {
+          "name": "Matriz de permisos del rol",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/roles/{{roleId}}/permissions"
+          }
+        },
+        {
+          "name": "Asignar permiso (Dashboard/view)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"module_id\":1,\"permission_id\":1}" },
+            "url": "{{baseUrl}}/roles/{{roleId}}/permissions"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "if (b.data && b.data.rmp_id) pm.collectionVariables.set('rmpId', String(b.data.rmp_id));"
+          ]}}]
+        },
+        {
+          "name": "Revocar permiso",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/roles/{{roleId}}/permissions/{{rmpId}}"
+          }
+        },
+        {
+          "name": "juan intenta listar roles (403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{juanToken}}" }],
+            "url": "{{baseUrl}}/roles"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Listar usuarios",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users"
+          }
+        },
+        {
+          "name": "Listar con filtro q=juan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users?q=juan"
+          }
+        },
+        {
+          "name": "Detalle usuario juan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/{{juanUserId}}"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "pm.test('status es string', () => pm.expect(b.data.user.status).to.be.a('string'));",
+            "pm.test('status_id existe', () => pm.expect(b.data.user.status_id).to.be.a('number'));",
+            "pm.test('roles tienen status string', () => b.data.user.roles.forEach(r => pm.expect(r.status).to.be.a('string')));"
+          ]}}]
+        },
+        {
+          "name": "Crear usuario (con perfil + rol)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"username\":\"maria\",\"email\":\"maria@pqrs.com\",\"password\":\"maria123\",\"role_id\":2,\"profile\":{\"first_name\":\"María\",\"last_name\":\"Gómez\",\"document_type_id\":1,\"document_number\":\"87654321\",\"phone\":\"3009876543\",\"address\":\"Carrera 45 #12-34\"}}" },
+            "url": "{{baseUrl}}/users"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "if (b.data && b.data.user && b.data.user.id) pm.collectionVariables.set('newUserId', String(b.data.user.id));"
+          ]}}]
+        },
+        {
+          "name": "Editar usuario",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"email\":\"maria.editada@pqrs.com\"}" },
+            "url": "{{baseUrl}}/users/{{newUserId}}"
+          }
+        },
+        {
+          "name": "Cambiar estado a suspended",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"status_id\":3}" },
+            "url": "{{baseUrl}}/users/{{newUserId}}/status"
+          }
+        },
+        {
+          "name": "Cambiar estado a active",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"status_id\":1}" },
+            "url": "{{baseUrl}}/users/{{newUserId}}/status"
+          }
+        },
+        {
+          "name": "Cambiar password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"new_password\":\"maria456\"}" },
+            "url": "{{baseUrl}}/users/{{newUserId}}/password"
+          }
+        },
+        {
+          "name": "Listar roles del usuario",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/{{newUserId}}/roles"
+          }
+        },
+        {
+          "name": "Asignar rol manager (role_id=3)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"role_id\":3}" },
+            "url": "{{baseUrl}}/users/{{newUserId}}/roles"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "if (b.data && b.data.user_role_id) pm.collectionVariables.set('urId', String(b.data.user_role_id));"
+          ]}}]
+        },
+        {
+          "name": "Revocar rol (desactivar)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/{{newUserId}}/roles/{{urId}}"
+          }
+        },
+        {
+          "name": "Eliminar usuario",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/{{newUserId}}"
+          }
+        },
+        {
+          "name": "juan intenta listar usuarios (403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{juanToken}}" }],
+            "url": "{{baseUrl}}/users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profiles",
+      "item": [
+        {
+          "name": "Listar perfiles",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/profiles"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "if (b.data && b.data.profiles && b.data.profiles.length) pm.collectionVariables.set('profileId', String(b.data.profiles[0].id));"
+          ]}}]
+        },
+        {
+          "name": "Filtro q=juan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/profiles?q=juan"
+          }
+        },
+        {
+          "name": "Detalle perfil",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/profiles/{{profileId}}"
+          }
+        },
+        {
+          "name": "Perfil del usuario juan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/{{juanUserId}}/profile"
+          }
+        },
+        {
+          "name": "Mi perfil (admin) -> 404",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/profiles/me"
+          }
+        },
+        {
+          "name": "Mi perfil (juan) -> 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{juanToken}}" }],
+            "url": "{{baseUrl}}/profiles/me"
+          }
+        },
+        {
+          "name": "Editar mi perfil (juan)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{juanToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"phone\":\"3000000000\"}" },
+            "url": "{{baseUrl}}/profiles/me"
+          }
+        },
+        {
+          "name": "juan intenta cambiar documento -> 403",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{juanToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"document_number\":\"99999999\"}" },
+            "url": "{{baseUrl}}/profiles/me"
+          }
+        },
+        {
+          "name": "Editar perfil de juan (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"address\":\"Calle 99 #11-22\"}" },
+            "url": "{{baseUrl}}/users/{{juanUserId}}/profile"
+          }
+        },
+        {
+          "name": "juan no puede listar perfiles (403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{juanToken}}" }],
+            "url": "{{baseUrl}}/profiles"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modules",
+      "item": [
+        {
+          "name": "Listar módulos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/modules"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "const pqrs = b.data && b.data.modules && b.data.modules.find(m => m.name === 'PQRS');",
+            "if (pqrs) pm.collectionVariables.set('pqrsModuleId', String(pqrs.id));"
+          ]}}]
+        },
+        {
+          "name": "Listar solo activos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/modules?is_active=1"
+          }
+        },
+        {
+          "name": "Detalle módulo PQRS",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/modules/{{pqrsModuleId}}"
+          }
+        },
+        {
+          "name": "Crear módulo Reportes",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Reportes\",\"route\":\"#/reports\",\"icon\":\"bi-graph-up\",\"description\":\"Reportes del sistema\"}" },
+            "url": "{{baseUrl}}/modules"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "if (b.data && b.data.module && b.data.module.id) pm.collectionVariables.set('moduleId', String(b.data.module.id));"
+          ]}}]
+        },
+        {
+          "name": "Crear duplicado name → 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Reportes\",\"route\":\"#/reports2\"}" },
+            "url": "{{baseUrl}}/modules"
+          }
+        },
+        {
+          "name": "Crear duplicado route → 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Reportes2\",\"route\":\"#/reports\"}" },
+            "url": "{{baseUrl}}/modules"
+          }
+        },
+        {
+          "name": "Editar módulo Reportes",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"description\":\"Reportes v2\"}" },
+            "url": "{{baseUrl}}/modules/{{moduleId}}"
+          }
+        },
+        {
+          "name": "Eliminar módulo Reportes",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/modules/{{moduleId}}"
+          }
+        },
+        {
+          "name": "Eliminar módulo PQRS (con permisos) → 409",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/modules/{{pqrsModuleId}}"
+          }
+        },
+        {
+          "name": "juan intenta listar módulos → 403",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{juanToken}}" }],
+            "url": "{{baseUrl}}/modules"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PQRS",
+      "item": [
+        {
+          "name": "Stats del dashboard (admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/pqrs/stats"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "pm.test('5 estados', () => pm.expect(b.data.by_status).to.have.lengthOf(5));",
+            "pm.test('total numerico', () => pm.expect(b.data.total).to.be.a('number'));"
+          ]}}]
+        },
+        {
+          "name": "Stats del dashboard (juan)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{juanToken}}" }],
+            "url": "{{baseUrl}}/pqrs/stats"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "pm.test('assigned_to_me = 0', () => pm.expect(b.data.assigned_to_me).to.eql(0));"
+          ]}}]
+        },
+        {
+          "name": "Stats del dashboard (carlos manager)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{carlosToken}}" }],
+            "url": "{{baseUrl}}/pqrs/stats"
+          }
+        },
+        {
+          "name": "Listar PQRS (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/pqrs?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Listar PQRS (juan)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{juanToken}}" }],
+            "url": "{{baseUrl}}/pqrs"
+          }
+        },
+        {
+          "name": "Crear PQRS (juan)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{juanToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"pqrs_type_id\": 2,\n  \"subject\": \"Falla en el sistema de facturación\",\n  \"description\": \"Al intentar descargar la factura del mes de octubre, el sistema arroja un error 500.\"\n}" },
+            "url": "{{baseUrl}}/pqrs"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "if (b.data && b.data.pqrs && b.data.pqrs.id) pm.collectionVariables.set('pqrsId', String(b.data.pqrs.id));"
+          ]}}]
+        },
+        {
+          "name": "Detalle PQRS",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/pqrs/{{pqrsId}}"
+          }
+        },
+        {
+          "name": "Cambiar estado a En Proceso (admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"pqrs_status_id\": 2}" },
+            "url": "{{baseUrl}}/pqrs/{{pqrsId}}/status"
+          }
+        },
+        {
+          "name": "Cambiar a Resuelta (admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"pqrs_status_id\": 3}" },
+            "url": "{{baseUrl}}/pqrs/{{pqrsId}}/status"
+          }
+        },
+        {
+          "name": "Volver a Radicada → 409",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"pqrs_status_id\": 1}" },
+            "url": "{{baseUrl}}/pqrs/{{pqrsId}}/status"
+          }
+        },
+        {
+          "name": "Asignar PQRS a admin",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"assigned_to\": {{adminUserId}}}" },
+            "url": "{{baseUrl}}/pqrs/{{pqrsId}}/assign"
+          }
+        },
+        {
+          "name": "Responses",
+          "item": [
+            {
+              "name": "Listar respuestas (juan - ciudadano)",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Authorization", "value": "Bearer {{juanToken}}" }],
+                "url": "{{baseUrl}}/pqrs/{{pqrsId}}/responses"
+              }
+            },
+            {
+              "name": "juan responde (público)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{juanToken}}" }
+                ],
+                "body": { "mode": "raw", "raw": "{\"message\":\"Adjunto el pantallazo del error, por favor revisar.\"}" },
+                "url": "{{baseUrl}}/pqrs/{{pqrsId}}/responses"
+              }
+            },
+            {
+              "name": "admin responde (público)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{token}}" }
+                ],
+                "body": { "mode": "raw", "raw": "{\"message\":\"Hemos recibido tu caso, lo estamos revisando.\"}" },
+                "url": "{{baseUrl}}/pqrs/{{pqrsId}}/responses"
+              }
+            },
+            {
+              "name": "admin nota interna",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{token}}" }
+                ],
+                "body": { "mode": "raw", "raw": "{\"message\":\"Revisar logs del servidor. Posible bug en facturación.\",\"is_internal\":1}" },
+                "url": "{{baseUrl}}/pqrs/{{pqrsId}}/responses"
+              }
+            },
+            {
+              "name": "Listar respuestas (admin - ve interna)",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+                "url": "{{baseUrl}}/pqrs/{{pqrsId}}/responses"
+              }
+            },
+            {
+              "name": "juan intenta nota interna (403)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{juanToken}}" }
+                ],
+                "body": { "mode": "raw", "raw": "{\"message\":\"Mi nota interna\",\"is_internal\":1}" },
+                "url": "{{baseUrl}}/pqrs/{{pqrsId}}/responses"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear PQRS (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"pqrs_type_id\":1,\"subject\":\"Solicitud de admin\",\"description\":\"Requiero información sobre mis permisos de sistema.\"}" },
+            "url": "{{baseUrl}}/pqrs"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const b = pm.response.json();",
+            "if (b.data && b.data.pqrs && b.data.pqrs.id) pm.collectionVariables.set('adminPqrsId', String(b.data.pqrs.id));"
+          ]}}]
+        },
+        {
+          "name": "juan ve PQRS ajeno → 403",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{juanToken}}" }],
+            "url": "{{baseUrl}}/pqrs/{{adminPqrsId}}"
+          }
+        },
+        {
+          "name": "juan cambia estado → 403 (sin edit)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{juanToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"pqrs_status_id\": 2}" },
+            "url": "{{baseUrl}}/pqrs/{{pqrsId}}/status"
+          }
+        },
+        {
+          "name": "juan elimina PQRS ajeno → 403",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{juanToken}}" }],
+            "url": "{{baseUrl}}/pqrs/{{adminPqrsId}}"
+          }
+        },
+        {
+          "name": "Eliminar PQRS (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/pqrs/{{pqrsId}}"
+          }
+        },
+        {
+          "name": "Eliminar PQRS admin (limpieza)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/pqrs/{{adminPqrsId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
