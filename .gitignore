@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vs/
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+
+# CI4 writable runtime
+**/writable/cache/*
+!**/writable/cache/index.html
+**/writable/logs/*
+!**/writable/logs/index.html
+**/writable/session/*
+!**/writable/session/index.html
+**/writable/uploads/*
+!**/writable/uploads/index.html
+**/writable/debugbar/*
+
+# Build / misc
+dist/
+build/
+coverage/
