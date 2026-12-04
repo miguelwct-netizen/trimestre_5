@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tareas"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: json
+  content: |-
+    {
+      "titulo": "Implementar pruebas de API"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Tarea creada (201)', () => pm.response.to.have.status(201));
+    language: text/javascript
+order: 2000

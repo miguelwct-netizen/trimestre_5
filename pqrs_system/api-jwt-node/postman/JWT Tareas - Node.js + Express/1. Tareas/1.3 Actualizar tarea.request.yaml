@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tareas/1"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: json
+  content: |-
+    {
+      "completado": true
+    }
+order: 3000

@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tareas/999"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: json
+  content: |-
+    {
+      "completado": true
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('404 ID inexistente', () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 4000
