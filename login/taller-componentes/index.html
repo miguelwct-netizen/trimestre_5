@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Taller de transición a componentes reutilizables con Web Components." />
+    <link rel="icon" href="assets/img/favicon.png" type="image/png" />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <title>Taller de Componentes Front-End</title>
+  </head>
+  <body>
+    <!-- Preloader global -->
+    <div class="preloader" id="preloader" role="status" aria-live="polite" aria-hidden="true" hidden>
+      <div class="spinner">Cargando...</div>
+    </div>
+
+    <!-- Componente de cabecera y navegación -->
+    <header-component id="app-header" title="Sinapsis Modular" active="login"></header-component>
+
+    <!-- Contenedor de vistas: un solo componente reactivo por atributo -->
+    <main id="app-container">
+      <auth-form id="auth-form" type="login"></auth-form>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 Sinapsis Technologies. Componentes Web.</p>
+    </footer>
+
+    <script type="module" src="assets/js/main.js"></script>
+  </body>
+</html>
